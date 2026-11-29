@@ -1075,6 +1075,7 @@ export default function App() {
         setHelpOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setHelpOpen(false);
+        setGalleryOpen(false);
       } else if (key === 'f') setTool('freehand');
       else if (key === 'l') setTool('line');
       else if (key === 'o') setTool('circle');

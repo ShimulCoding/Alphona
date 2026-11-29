@@ -318,7 +318,14 @@ void drawStudioChrome() {
             drawRectBorder(b.x + 6, b.y + 7, 14, 16, {161, 161, 170, 255});
             textOffsetX = 24;
         }
-        drawText(b.x + textOffsetX, b.y + 19, b.label, textCol);
+        // Long labels next to a swatch ("Courtyard", "Turmeric") do not fit in 12 px Helvetica:
+        // fall back to the 10 px font so the text stays inside the button.
+        void* labelFont = GLUT_BITMAP_HELVETICA_12;
+        const unsigned char* labelChars = reinterpret_cast<const unsigned char*>(b.label.c_str());
+        if (textOffsetX + glutBitmapLength(labelFont, labelChars) + 4 > b.width) {
+            labelFont = GLUT_BITMAP_HELVETICA_10;
+        }
+        drawText(b.x + textOffsetX, b.y + 19, b.label, textCol, labelFont);
     }
 
     // 5. Bottom Status & Toast Notification Bar
