@@ -25,6 +25,30 @@ The project contains **two programs**. You can run either one, or both:
 | **Part B** | **C++11 Desktop App** (OpenGL / FreeGLUT) + **AlponaCLI** | Code::Blocks with MinGW (FreeGLUT is included) | ~5 minutes |
 | **Part C** | Automated tests (62 TypeScript + 48 C++11) | Node.js, g++ | ~1 minute |
 
+### Quick start (cheat sheet)
+
+Already have the tools? These are all the commands. Each part is explained step by step below.
+
+| Goal | Windows | Linux / macOS |
+| --- | --- | --- |
+| Web Studio | double-click `RUN_STUDIO_WEB.bat` | `npm install` then `npm start` → <http://localhost:3000> |
+| Desktop app | open `cpp-alpona-studio\AlponaStudio.cbp` in Code::Blocks → **F9** | `cd cpp-alpona-studio && make && ./AlponaStudio` |
+| Command-line tool | `cd cpp-alpona-studio` → `mingw32-make cli` → `AlponaCLI.exe --help` | `cd cpp-alpona-studio && make cli && ./AlponaCLI --help` |
+| All tests | `npm test` and `mingw32-make test` | `npm test` and `make -C cpp-alpona-studio test` |
+
+### Prerequisites
+
+| Tool | Needed for | Version | How to get it |
+| --- | --- | --- | --- |
+| **Node.js** (includes npm) | Web Studio, TypeScript tests | **20.19+** or **22.12+** (22 LTS recommended) | <https://nodejs.org/> |
+| **Code::Blocks + MinGW** (Windows) | Desktop app, CLI, C++ tests | 64-bit `codeblocks-…mingw-setup.exe` | <https://www.codeblocks.org/downloads/binaries/> |
+| **g++ + make** (Linux) | Desktop app, CLI, C++ tests | any g++ with C++11 | Ubuntu/Debian: `sudo apt install build-essential` · Fedora: `sudo dnf install gcc-c++ make` |
+| **FreeGLUT** (Linux only) | Desktop app only (not CLI/tests) | 3.x | Ubuntu/Debian: `sudo apt install freeglut3-dev` · Fedora: `sudo dnf install freeglut-devel` |
+| **Xcode Command Line Tools** (macOS) | Desktop app, CLI, C++ tests | any | `xcode-select --install` (GLUT and OpenGL are built in) |
+
+On Windows, FreeGLUT is already included in the project (`cpp-alpona-studio/third_party/freeglut`), so you don't install it.
+No database, API key, account or `.env` file is needed for any part.
+
 ---
 
 ## 0. Download the source code
@@ -141,7 +165,10 @@ Each step says what to click and what you should see. Steps 1–7 take about 5 m
 | `F` `L` `O` `P` `C` | Freehand, Line, Circle, Polygon, Bézier | `4` `6` `8` | 4, 6 or 8 sectors |
 | `V` `B` `E` `A` | Transform, Seed Fill, Eraser, Group Select | `R` | Mirror (reflect) on/off |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / Redo | `G` / `X` | Guides / symmetry axes on/off |
-| `?` | Shortcut help | `Esc` | Close help |
+| `?` | Shortcut help | `Esc` | Close the help / Projects window |
+| `S` | Axis Snap on/off | | |
+
+Single-letter shortcuts are ignored while you are typing in a text box.
 
 ---
 
@@ -162,12 +189,21 @@ export and 4 views (**2D Studio, Image Lab NPR, 3D Courtyard, Night Diya 3D**). 
    (if the app is not built yet, it tries `mingw32-make`, and otherwise opens the project in Code::Blocks).
 
 ### B2. Linux / macOS terminal
+Install the compiler and FreeGLUT once (see [Prerequisites](#prerequisites)):
+```bash
+sudo apt install build-essential freeglut3-dev
+```
+(Fedora: `sudo dnf install gcc-c++ make freeglut-devel`. macOS: `xcode-select --install`, GLUT is built in.)
+
+Then build and start the app:
 ```bash
 cd cpp-alpona-studio
-make            # Linux: needs  sudo apt install freeglut3-dev ; macOS uses the built-in GLUT
+make
 ./AlponaStudio
 ```
-(On Windows with MinGW in PATH the same commands are `mingw32-make` and `AlponaStudio.exe`.)
+The app needs a graphical desktop. Over SSH or in a container without a display it stops with
+`failed to open display` (use the CLI from Part C there instead). On Windows with MinGW in `PATH` the same
+commands are `mingw32-make` and `AlponaStudio.exe`.
 
 ### B3. Using the desktop app
 Click the buttons, or use the keys:
@@ -207,7 +243,31 @@ make cli
 ```
 
 Expected: `# pass 62` / `# fail 0` and `All 48 C++11 Alpona Studio v1.4.2 tests passed!`.
-Other checks: `npm run lint` (TypeScript type check) and `npm run build` (production build into `dist/`).
+The CLI writes its files into the `cpp-alpona-studio` folder. All CLI options are listed by `--help` and in
+[`cpp-alpona-studio/README.md`](cpp-alpona-studio/README.md#4-tests-and-alponacli).
+
+### All commands at a glance
+
+Web Studio (run in the project folder):
+
+| Command | What it does |
+| --- | --- |
+| `npm install` | Install the dependencies (once). `npm ci` installs the exact versions from `package-lock.json`. |
+| `npm start` | Development server on <http://localhost:3000> and opens the browser |
+| `npm run dev` | Same server without opening the browser (also reachable from other devices on your network) |
+| `npm test` | 62 TypeScript engine tests |
+| `npm run lint` | TypeScript type check |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serves the production build from `dist/` on <http://localhost:4173> (run `npm run build` first) |
+
+C++11 (run inside `cpp-alpona-studio`; on Windows type `mingw32-make` instead of `make`):
+
+| Command | What it does |
+| --- | --- |
+| `make` | Build the desktop app `AlponaStudio` (OpenGL / FreeGLUT) |
+| `make cli` | Build the command-line tool `AlponaCLI` (no OpenGL needed) |
+| `make test` | Build and run the 48 C++11 tests (no OpenGL needed) |
+| `make clean` | Delete the built programs |
 
 ---
 
@@ -252,3 +312,8 @@ Alphona/
 | Code::Blocks: `cannot find -lfreeglut` or `skipping incompatible libfreeglut.a` | The bundled FreeGLUT is 64-bit: install the 64-bit Code::Blocks *mingw-setup* (the default download), and keep the `third_party` folder next to `AlponaStudio.cbp`. |
 | `libfreeglut.dll was not found` when starting the app | Copy `cpp-alpona-studio\third_party\freeglut\bin\x64\libfreeglut.dll` next to `AlponaStudio.exe` (the build normally does this). |
 | `make` is not recognized on Windows | Use `mingw32-make` (comes with Code::Blocks MinGW), or use Code::Blocks (B1). |
+| `mingw32-make` / `g++` is not recognized on Windows | Add MinGW to `PATH`: Start → *Edit the system environment variables* → *Environment Variables* → *Path* → *New* → `C:\Program Files\CodeBlocks\MinGW\bin`. Reopen Command Prompt. Or just build with Code::Blocks (B1). |
+| PowerShell: `npm.ps1 cannot be loaded because running scripts is disabled` | Use *Command Prompt* or the `.bat` file instead, or run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| Linux: `GL/glut.h: No such file or directory` or `cannot find -lglut` | `sudo apt install freeglut3-dev` (Fedora: `sudo dnf install freeglut-devel`). The CLI and tests (`make cli`, `make test`) don't need it. |
+| Linux: `freeglut ... failed to open display` | The desktop app needs a graphical session (not SSH / headless). On WSL use Windows 11 (WSLg), or use the Windows build. |
+| macOS: `xcrun: error: invalid active developer path` | Run `xcode-select --install`, then `make` again. |
