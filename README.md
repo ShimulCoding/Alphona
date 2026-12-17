@@ -25,6 +25,21 @@ The project contains **two programs**. You can run either one, or both:
 | **Part B** | **C++11 Desktop App** (OpenGL / FreeGLUT) + **AlponaCLI** | Code::Blocks with MinGW (FreeGLUT is included) | ~5 minutes |
 | **Part C** | Automated tests (62 TypeScript + 48 C++11) | Node.js, g++ | ~1 minute |
 
+## Use Alpona Studio (no install)
+
+**Open it in your browser: <https://shimulcoding.github.io/Alphona/>**
+
+- Works in Chrome, Edge, Firefox and Safari, on computers, tablets and phones.
+- **Install it as an app:** in Chrome or Edge, click the install icon at the right of the address bar
+  (or menu **⋮ → Cast, save and share → Install page as app**). On Android: menu **⋮ → Add to Home screen**.
+  On iPhone/iPad (Safari): **Share → Add to Home Screen**. It then opens in its own window with its own icon.
+- **Works offline** after the first visit, and your drafts and project gallery are saved in your own browser.
+  Nothing is uploaded: there is no server, account or tracking.
+- **Windows desktop app (C++/OpenGL):** download the latest `AlponaStudio-…-windows-x64.zip` from
+  [Releases](https://github.com/ShimulCoding/Alphona/releases), extract it and double-click `AlponaStudio.exe`.
+
+The rest of this README is for running and building the project from source.
+
 ### Quick start (cheat sheet)
 
 Already have the tools? These are all the commands. Each part is explained step by step below.
@@ -290,6 +305,8 @@ Alphona/
 ├── RUN_CPP_DESKTOP.bat       Windows launcher for the C++ desktop app (Part B)
 ├── package.json              Web app dependencies and scripts (npm start / test / build)
 ├── index.html, src/          Web studio (React + TypeScript + Vite)
+├── public/                   App icons, manifest.webmanifest and sw.js (installable, offline web app)
+├── .github/workflows/        CI (ci.yml), website deploy (deploy-web.yml), desktop releases (release-desktop.yml)
 │   ├── App.tsx, components/  User interface
 │   └── graphics/             Graphics engine + graphics.test.ts (62 tests)
 └── cpp-alpona-studio/        C++11 engine
@@ -300,6 +317,24 @@ Alphona/
     └── Makefile              make / make cli / make test
 ```
 
+## Publishing (for maintainers)
+
+| What | How it is published | Workflow |
+| --- | --- | --- |
+| Web studio | Every push to `main` that passes the type check, tests and build is deployed to GitHub Pages. | `.github/workflows/deploy-web.yml` |
+| Windows desktop app | Pushing a tag such as `v1.4.3` builds `AlponaStudio.exe` + `AlponaCLI.exe`, zips them with `libfreeglut.dll`, and attaches the zip to a **draft** release. Open the draft on GitHub and press **Publish release**. | `.github/workflows/release-desktop.yml` |
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+
+To release a new version: bump `version` in `package.json`, merge to `main` (the website updates by itself),
+then `git tag v1.4.3 && git push origin v1.4.3` for the desktop download.
+
+The web studio is a static site (`npm run build` → `dist/`), so it can also be hosted on Netlify, Cloudflare Pages
+or Vercel with build command `npm run build` and output folder `dist`. Set `BASE_PATH` only when it is served
+from a sub-folder (GitHub Pages sets `BASE_PATH=/Alphona/` automatically).
+
+The installable-app files are `public/manifest.webmanifest`, `public/sw.js` (offline cache) and `public/icons/`.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -308,7 +343,7 @@ Alphona/
 | `Node.js version is too old` | Install Node.js 22 LTS from <https://nodejs.org/>. |
 | `npm install` fails | Check the internet connection. Then delete the `node_modules` folder and try again. |
 | Port 3000 is busy | Close the other program using it, or run `npx vite --port=3001 --open`. |
-| Browser shows an old version | Press `Ctrl+F5` to reload. |
+| Browser shows an old version | Press `Ctrl+F5` to reload. The installed app updates itself the next time it is opened while online. |
 | Code::Blocks: `cannot find -lfreeglut` or `skipping incompatible libfreeglut.a` | The bundled FreeGLUT is 64-bit: install the 64-bit Code::Blocks *mingw-setup* (the default download), and keep the `third_party` folder next to `AlponaStudio.cbp`. |
 | `libfreeglut.dll was not found` when starting the app | Copy `cpp-alpona-studio\third_party\freeglut\bin\x64\libfreeglut.dll` next to `AlponaStudio.exe` (the build normally does this). |
 | `make` is not recognized on Windows | Use `mingw32-make` (comes with Code::Blocks MinGW), or use Code::Blocks (B1). |
