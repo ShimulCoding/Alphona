@@ -1,0 +1,106 @@
+name: Release Desktop App
+
+# Builds the Windows desktop app (AlponaStudio.exe) and command-line tool
+# (AlponaCLI.exe) and attaches them, zipped, to a DRAFT GitHub release.
+# Nothing is public until the owner opens the draft and presses "Publish release".
+#
+# On other branches it only builds the zip and keeps it as a workflow artifact,
+# so packaging problems show up before a release is tagged.
+#
+# To make a release:   git tag v1.4.2 && git push origin v1.4.2
+# or run it by hand:   Actions -> Release Desktop App -> Run workflow (enter the tag)
+on:
+  push:
+    tags: ['v*']
+    branches-ignore: [main]
+    paths:
+      - 'cpp-alpona-studio/**'
+      - '.github/workflows/release-desktop.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create or update, e.g. v1.4.2'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Build Windows package
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('preview-{0}', github.run_number) }}
+      IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the C++11 tests
+        shell: cmd
+        working-directory: cpp-alpona-studio
+        run: mingw32-make test || exit /b 1
+
+      - name: Build AlponaStudio.exe and AlponaCLI.exe (static MinGW runtime, bundled FreeGLUT)
+        shell: cmd
+        working-directory: cpp-alpona-studio
+        run: |
+          mingw32-make || exit /b 1
+          mingw32-make cli || exit /b 1
+          AlponaCLI.exe --motif padma --export-png smoke.png || exit /b 1
+
+      - name: Check the app needs no MinGW DLLs
+        shell: pwsh
+        working-directory: cpp-alpona-studio
+        run: |
+          $deps = objdump -p AlponaStudio.exe | Select-String 'DLL Name'
+          $deps
+          if ($deps -match 'libstdc|libgcc|libwinpthread') { throw 'AlponaStudio.exe needs MinGW runtime DLLs' }
+
+      - name: Package the zip
+        shell: pwsh
+        run: |
+          $name = "AlponaStudio-$env:TAG-windows-x64"
+          $out = Join-Path $env:RUNNER_TEMP $name
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Copy-Item cpp-alpona-studio/AlponaStudio.exe, cpp-alpona-studio/AlponaCLI.exe, cpp-alpona-studio/libfreeglut.dll $out
+          Copy-Item cpp-alpona-studio/README.md (Join-Path $out 'README-desktop.md')
+          Copy-Item cpp-alpona-studio/third_party/freeglut/COPYING (Join-Path $out 'FREEGLUT-LICENSE.txt')
+          @"
+          Alpona Studio $env:TAG for Windows (64-bit)
+
+          1. Extract this zip to a normal folder (not inside the zip viewer).
+          2. Double-click AlponaStudio.exe. Keep libfreeglut.dll in the same folder.
+          3. AlponaCLI.exe is the command-line tool: open a terminal here and run
+             AlponaCLI.exe --help
+
+          Windows may show "Windows protected your PC" because the app is not
+          code-signed. Click "More info", then "Run anyway".
+
+          The full web studio runs in your browser, no install needed:
+          https://$($env:GITHUB_REPOSITORY_OWNER.ToLower()).github.io/$($env:GITHUB_REPOSITORY.Split('/')[1])/
+          "@ | Set-Content -Encoding utf8 (Join-Path $out 'START-HERE.txt')
+          Compress-Archive -Path "$out/*" -DestinationPath "$name.zip" -Force
+          Get-FileHash "$name.zip" -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $name.zip" } | Set-Content -Encoding ascii "$name.zip.sha256"
+          Get-ChildItem "$name.zip*"
+
+      - name: Keep the zip as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlponaStudio-${{ env.TAG }}-windows-x64
+          path: AlponaStudio-*-windows-x64.zip*
+
+      - name: Attach to a draft release
+        if: env.IS_RELEASE == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem "AlponaStudio-$env:TAG-windows-x64.zip*" | ForEach-Object { $_.FullName }
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG @files --clobber
+          } else {
+            gh release create $env:TAG @files --draft --target $env:GITHUB_SHA --title "Alpona Studio $env:TAG" --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Could not attach the files to the release' }

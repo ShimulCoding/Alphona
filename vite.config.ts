@@ -9,6 +9,9 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
+    // Public URL path the app is served from. "/" for local runs and most hosts;
+    // the GitHub Pages workflow sets BASE_PATH=/<repo>/ (e.g. /Alphona/).
+    base: process.env.BASE_PATH || '/',
     plugins: [
       react(),
       tailwindcss(),
