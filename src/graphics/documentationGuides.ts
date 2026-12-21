@@ -1,5 +1,5 @@
 /**
- * Commercial Engine Documentation Guides ("Quick Start" & "Advanced Techniques")
+ * Engine Documentation Guides ("Quick Start" & "Advanced Techniques")
  * Pure data & search/filter helper module for the non-modal PDF-style Documentation Sidebar.
  */
 

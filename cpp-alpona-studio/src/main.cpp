@@ -420,7 +420,7 @@ void displayCallback() {
         drawRectBorder(cardX, cardY, cardW, cardH, {185, 28, 28, alpha}, 1.5f);
 
         drawText(cardX + 32, cardY + 52, "Alpona Studio", {24, 24, 27, alpha}, GLUT_BITMAP_HELVETICA_18);
-        drawText(cardX + 32, cardY + 78, "Commercial 2D/3D Vector, Multi-Layer & Spatial Projection Suite",
+        drawText(cardX + 32, cardY + 78, "2D/3D Vector, Multi-Layer & Spatial Projection Suite",
                  {82, 82, 91, alpha});
         drawText(cardX + 32, cardY + 114, splash.statusLabel, {185, 28, 28, alpha});
 

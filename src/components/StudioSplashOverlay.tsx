@@ -141,7 +141,7 @@ export function StudioSplashOverlay({
           Alpona Studio
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
-          Commercial 2D/3D Vector, Multi-Layer Compositing &amp; Spatial
+          2D/3D Vector, Multi-Layer Compositing &amp; Spatial
           Projection Suite
         </p>
 

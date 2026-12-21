@@ -1433,7 +1433,7 @@ export default function App() {
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              Commercial 2D/3D Vector, Multi-Layer Compositing &amp; Spatial
+              2D/3D Vector, Multi-Layer Compositing &amp; Spatial
               Projection Suite
             </span>
           </div>
