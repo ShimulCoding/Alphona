@@ -904,6 +904,14 @@ export const GIT_COMMIT_CYCLES: CommitCycleSpec[] = [
     authorHandle: "ShimulCoding",
     authorEmail: "shimulc17@gmail.com",
   },
+  {
+    cycle: 72,
+    title: "Added MIT licence and a privacy policy page for the web, Android and desktop apps",
+    schedule: "milestone",
+    scope: "LICENSE (MIT, FreeGLUT keeps its own licence) and public/privacy.html, served at /privacy.html: no accounts, analytics, ads or tracking; drawings stay on the device. README links both.",
+    authorHandle: "dipro20debnath",
+    authorEmail: "diprodebnath200@gmail.com",
+  },
 ];
 
 

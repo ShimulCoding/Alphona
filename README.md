@@ -34,7 +34,8 @@ The project contains **two programs**. You can run either one, or both:
   (or menu **⋮ → Cast, save and share → Install page as app**). On Android: menu **⋮ → Add to Home screen**.
   On iPhone/iPad (Safari): **Share → Add to Home Screen**. It then opens in its own window with its own icon.
 - **Works offline** after the first visit, and your drafts and project gallery are saved in your own browser.
-  Nothing is uploaded: there is no server, account or tracking.
+  Nothing is uploaded: there is no server, account or tracking. See the
+  [privacy policy](https://shimulcoding.github.io/Alphona/privacy.html) ([`public/privacy.html`](public/privacy.html)).
 - **Windows desktop app (C++/OpenGL):** download the latest `AlponaStudio-…-windows-x64.zip` from
   [Releases](https://github.com/ShimulCoding/Alphona/releases), extract it and double-click `AlponaStudio.exe`.
 
@@ -334,6 +335,12 @@ or Vercel with build command `npm run build` and output folder `dist`. Set `BASE
 from a sub-folder (GitHub Pages sets `BASE_PATH=/Alphona/` automatically).
 
 The installable-app files are `public/manifest.webmanifest`, `public/sw.js` (offline cache) and `public/icons/`.
+
+## License
+
+Alpona Studio is released under the [MIT License](LICENSE) © 2026 Shimul Chowdhury and Gobindo Debnath Dipro.
+The bundled FreeGLUT 3.6.0 in `cpp-alpona-studio/third_party/freeglut` keeps its own licence
+([`COPYING`](cpp-alpona-studio/third_party/freeglut/COPYING)).
 
 ## Troubleshooting
 
